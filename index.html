@@ -3,101 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sıralı Fotoğraf Galerisi</title>
+    <title>Sıralı Foto Galeri</title>
     <style>
         body {
             margin: 0;
             height: 100vh;
-            background-color: #000;
-            overflow: hidden;
+            background-color: #000; /* Arka plan siyah */
             display: flex;
             justify-content: center;
             align-items: center;
+            overflow: hidden;
             cursor: pointer;
-            font-family: 'Arial', sans-serif;
+        }
+
+        .photo-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .main-photo {
+            max-width: 95vw;  /* Ekranın %95 genişliği */
+            max-height: 95vh; /* Ekranın %95 yüksekliği */
+            object-fit: contain; /* Fotoğrafın oranını bozmadan sığdırır */
+            display: none; /* Başlangıçta gizli */
+            border: 4px solid white; /* İstersen bu beyaz çerçeveyi silebilirsin */
+            box-shadow: 0 0 30px rgba(255,255,255,0.1);
+        }
+
+        .active {
+            display: block; /* Tıklanınca görünür yap */
         }
 
         .instruction {
-            color: #555;
-            pointer-events: none;
+            color: #444;
+            font-family: Arial, sans-serif;
             position: absolute;
-            text-align: center;
-        }
-
-        .photo {
-            position: absolute;
-            /* Başlangıçta tıklandığı yerde ufak ve şeffaf */
-            width: 20px;
-            height: 20px;
-            opacity: 0;
-            border: 8px solid #fff;
-            border-radius: 15px;
-            box-shadow: 0 0 100px rgba(255,255,255,0.2);
-            /* Yaylanma efekti (Bounce) için özel geçiş */
-            transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            object-fit: cover;
-            z-index: 100;
-        }
-
-        /* Tıklanınca ekranı kaplayan hal */
-        .photo.active {
-            width: 85vw;
-            height: 85vh;
-            left: 50% !important;
-            top: 50% !important;
-            transform: translate(-50%, -50%) scale(1) rotate(0deg);
-            opacity: 1;
-            object-fit: contain;
+            z-index: -1; /* Resmin arkasında kalsın */
         }
     </style>
 </head>
-<body onclick="showNextPhoto(event)">
+<body onclick="nextPhoto()">
 
     <div class="instruction">
-        <h1>Sıradaki Resim İçin Ekrana Bas! 📸</h1>
+        <h2>Fotoğraflar İçin Ekrana Tıkla</h2>
     </div>
 
+    <img id="displayImage" class="main-photo" src="" alt="Resim">
+
     <script>
-        // --- RESİM LİSTESİ (Sırayla buradan çekilecek) ---
+        // Fotoğraf listeni buraya ekle
         const myPhotos = [
-            'resim1.jpg', 
-            'resim2.jpg', 
-            'resim3.jpg', 
-            'resim4.jpg',
-            'resim5.jpg'
-            // Daha fazla resim eklersen buraya 'resim6.jpg' şeklinde eklemeye devam et
+            'resim1.jpg',
+            'resim2.jpg',
+            'resim3.jpg',
+            'resim4.jpg'
         ];
 
         let currentIndex = 0;
+        const imgElement = document.getElementById('displayImage');
 
-        function showNextPhoto(e) {
-            // Mevcut fotoğrafı temizle
-            const oldPhoto = document.querySelector('.photo');
-            if (oldPhoto) {
-                oldPhoto.remove();
+        function nextPhoto() {
+            // Resmi değiştir
+            imgElement.src = myPhotos[currentIndex];
+            
+            // İlk tıklamada resmi görünür yap
+            if (imgElement.style.display !== 'block') {
+                imgElement.classList.add('active');
             }
 
-            // Yeni resim oluştur
-            const img = document.createElement('img');
-            img.src = myPhotos[currentIndex];
-            img.classList.add('photo');
-
-            // Başlangıçta hafif rastgele bir eğim verelim, fırlarken güzel dursun
-            const randomRotate = (Math.random() - 0.5) * 40;
-            img.style.transform = `rotate(${randomRotate}deg)`;
-
-            // Tıklanan yere koy (başlangıç pozisyonu)
-            img.style.left = e.clientX + 'px';
-            img.style.top = e.clientY + 'px';
-
-            document.body.appendChild(img);
-
-            // Animasyonu başlat
-            setTimeout(() => {
-                img.classList.add('active');
-            }, 50);
-
-            // Sırayı bir artır, son resme gelince 0'a (başa) dön
+            // Sırayı bir artır, liste bitince başa dön
             currentIndex = (currentIndex + 1) % myPhotos.length;
         }
     </script>
