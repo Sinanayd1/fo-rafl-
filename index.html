@@ -3,112 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fotoğraf Bombardımanı!</title>
+    <title>Sıralı Fotoğraf Galerisi</title>
     <style>
         body {
             margin: 0;
             height: 100vh;
+            background-color: #000;
+            overflow: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
-            background-color: #222; /* Koyu arka plan */
-            color: white;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden; /* Resimler taşmasın */
             cursor: pointer;
-            user-select: none;
+            font-family: 'Arial', sans-serif;
         }
 
         .instruction {
-            text-align: center;
-            pointer-events: none; /* Tıklamayı engelleme */
-            z-index: 10; /* Üstte kalsın */
-            background: rgba(0,0,0,0.5);
-            padding: 20px;
-            border-radius: 10px;
-        }
-
-        .flying-photo {
-            position: absolute;
-            width: 150px; /* Fotoğrafların boyutu */
-            height: 150px;
-            object-fit: cover; /* Fotoğrafı sığdır */
-            border: 5px solid white;
-            border-radius: 10px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            color: #555;
             pointer-events: none;
-            animation: flyAndFade 1.5s ease-out forwards;
-            opacity: 0;
+            position: absolute;
+            text-align: center;
         }
 
-        @keyframes flyAndFade {
-            0% {
-                transform: translate(0, 0) scale(0.5) rotate(0deg);
-                opacity: 0;
-            }
-            10% {
-                opacity: 1;
-            }
-            100% {
-                /* Rastgele yönlere dağılma simülasyonu (JS ile ayarlanacak) */
-                transform: translate(var(--tw-x), var(--tw-y)) scale(1.2) rotate(var(--tw-r));
-                opacity: 0;
-            }
+        .photo {
+            position: absolute;
+            /* Başlangıçta tıklandığı yerde ufak ve şeffaf */
+            width: 20px;
+            height: 20px;
+            opacity: 0;
+            border: 8px solid #fff;
+            border-radius: 15px;
+            box-shadow: 0 0 100px rgba(255,255,255,0.2);
+            /* Yaylanma efekti (Bounce) için özel geçiş */
+            transition: all 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            object-fit: cover;
+            z-index: 100;
+        }
+
+        /* Tıklanınca ekranı kaplayan hal */
+        .photo.active {
+            width: 85vw;
+            height: 85vh;
+            left: 50% !important;
+            top: 50% !important;
+            transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            opacity: 1;
+            object-fit: contain;
         }
     </style>
 </head>
-<body onclick="spawnPhoto(event)">
+<body onclick="showNextPhoto(event)">
 
     <div class="instruction">
-        <h1>Ekrana Dokun! 📸</h1>
-        <p>Her tıklamada yeni bir sürpriz...</p>
+        <h1>Sıradaki Resim İçin Ekrana Bas! 📸</h1>
     </div>
 
     <script>
-        // KULLANACAĞINIZ FOTOĞRAFLARIN LİSTESİ
-        // Eğer kendi fotoğraflarını kullanacaksan, yolları buraya yaz:
-        // Örnek: 'resimler/resim1.jpg', 'resimler/resim2.png'
+        // --- RESİM LİSTESİ (Sırayla buradan çekilecek) ---
         const myPhotos = [
-            'https://picsum.photos/200/200?random=1', // Örnek rastgele resim
-            'https://picsum.photos/200/200?random=2', // Örnek rastgele resim
-            'https://picsum.photos/200/200?random=3', // Örnek rastgele resim
-            'https://picsum.photos/200/200?random=4', // Örnek rastgele resim
-            'https://picsum.photos/200/200?random=5'  // Örnek rastgele resim
+            'resim1.jpg', 
+            'resim2.jpg', 
+            'resim3.jpg', 
+            'resim4.jpg',
+            'resim5.jpg'
+            // Daha fazla resim eklersen buraya 'resim6.jpg' şeklinde eklemeye devam et
         ];
 
-        // EĞER KENDİ RESİMLERİNİ KULLANACAKSAN YUKARIDAKİ LİSTEYİ ŞÖYLE YAP:
-        // const myPhotos = ['resimler/resim1.jpg', 'resimler/resim2.jpg', ...];
+        let currentIndex = 0;
 
-        let photoIndex = 0; // Sırayla gitmek için
+        function showNextPhoto(e) {
+            // Mevcut fotoğrafı temizle
+            const oldPhoto = document.querySelector('.photo');
+            if (oldPhoto) {
+                oldPhoto.remove();
+            }
 
-        function spawnPhoto(e) {
-            // Yeni bir img elementi oluştur
+            // Yeni resim oluştur
             const img = document.createElement('img');
-            img.classList.add('flying-photo');
+            img.src = myPhotos[currentIndex];
+            img.classList.add('photo');
 
-            // Sıradaki resmi seç (veya rastgele seçmek için Math.random kullanabilirsin)
-            img.src = myPhotos[photoIndex];
-            photoIndex = (photoIndex + 1) % myPhotos.length; // Başa dön
+            // Başlangıçta hafif rastgele bir eğim verelim, fırlarken güzel dursun
+            const randomRotate = (Math.random() - 0.5) * 40;
+            img.style.transform = `rotate(${randomRotate}deg)`;
 
-            // Tıklanan yere yerleştir (merkezlemek için genişlik/2 çıkarıyoruz)
-            img.style.left = (e.clientX - 75) + 'px'; 
-            img.style.top = (e.clientY - 75) + 'px';
+            // Tıklanan yere koy (başlangıç pozisyonu)
+            img.style.left = e.clientX + 'px';
+            img.style.top = e.clientY + 'px';
 
-            // Animasyon için rastgele değerler oluştur
-            const tx = (Math.random() - 0.5) * 400 + 'px'; // X yönünde fırlama
-            const ty = (Math.random() - 0.5) * 400 + 'px'; // Y yönünde fırlama
-            const tr = (Math.random() - 0.5) * 90 + 'deg'; // Rastgele dönme
-
-            // Bu değerleri CSS değişkeni olarak ata
-            img.style.setProperty('--tw-x', tx);
-            img.style.setProperty('--tw-y', ty);
-            img.style.setProperty('--tw-r', tr);
-
-            // Ekrana ekle
             document.body.appendChild(img);
 
-            // Animasyon bitince temizle (1.5 saniye sonra)
-            setTimeout(() => img.remove(), 1500);
+            // Animasyonu başlat
+            setTimeout(() => {
+                img.classList.add('active');
+            }, 50);
+
+            // Sırayı bir artır, son resme gelince 0'a (başa) dön
+            currentIndex = (currentIndex + 1) % myPhotos.length;
         }
     </script>
 </body>
